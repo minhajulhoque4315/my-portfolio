@@ -52,6 +52,24 @@ function toCssAspectRatio(value: string) {
   return value.includes(':') ? value.replace(':', ' / ') : value;
 }
 
+function getVideoPlayerAspectRatio(
+  item: PortfolioPreviewItem,
+  aspectRatio: string | undefined
+) {
+  const configuredRatio = aspectRatio?.trim().match(/^([\d.]+)\s*[:/]\s*([\d.]+)$/);
+
+  if (configuredRatio && Number(configuredRatio[1]) > 0 && Number(configuredRatio[2]) > 0) {
+    return `${configuredRatio[1]} / ${configuredRatio[2]}`;
+  }
+
+  const categoryContext = [item.category, item.categorySlug, item.categoryName]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  return /reel|short|vertical|portrait|tiktok/.test(categoryContext) ? '9 / 16' : '16 / 9';
+}
+
 function normalizeEmbedUrl(url: string) {
   if (!url) {
     return '';
@@ -195,6 +213,8 @@ function ActivePortfolioPreviewModal({
         ? `${naturalSize.width} / ${naturalSize.height}`
         : toCssAspectRatio(activeMeta?.aspectRatio || '')
       : undefined;
+  const videoPlayerAspectRatio = getVideoPlayerAspectRatio(activeItem, activeMeta?.aspectRatio);
+  const videoPlayerIsPortrait = videoPlayerAspectRatio === '9 / 16';
   const sizeLabel =
     naturalSize.width && naturalSize.height
       ? `${naturalSize.width} x ${naturalSize.height}`
@@ -689,7 +709,13 @@ function ActivePortfolioPreviewModal({
                   style={{
                     position: 'relative',
                     width: '100%',
-                    paddingBottom: '56.25%',
+                    maxWidth: videoPlayerIsPortrait
+                      ? immersiveView
+                        ? 'min(100%, calc((100vh - 250px) * 0.5625))'
+                        : 'min(100%, calc((100vh - 280px) * 0.5625))'
+                      : undefined,
+                    aspectRatio: videoPlayerAspectRatio,
+                    margin: videoPlayerIsPortrait ? '0 auto' : undefined,
                     borderRadius: 22,
                     overflow: 'hidden',
                     border: `1px solid ${soft}`,
