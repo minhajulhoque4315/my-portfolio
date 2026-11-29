@@ -651,6 +651,7 @@ function ActivePortfolioPreviewModal({
                   : 'min(100%, calc((100vh - 280px) * 0.5625 + 36px))'
                 : undefined,
               justifySelf: activeMediaType === 'video' && videoPlayerIsPortrait ? 'center' : undefined,
+              alignSelf: activeMediaType === 'video' && videoPlayerIsPortrait ? 'start' : undefined,
               minHeight: previewMinHeight,
               borderRadius: 24,
               overflow: 'hidden',
