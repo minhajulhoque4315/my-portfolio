@@ -92,6 +92,24 @@ function getItemProjectKey(item: PortfolioPreviewItem, itemMetaConfig: Portfolio
   return meta.projectVisible === false ? '' : meta.projectId.trim();
 }
 
+function getVideoFrameAspectRatio(
+  item: PortfolioPreviewItem,
+  meta: ReturnType<typeof getPortfolioItemMeta>
+) {
+  const configuredRatio = meta.aspectRatio?.trim().match(/^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/);
+
+  if (configuredRatio && Number(configuredRatio[1]) > 0 && Number(configuredRatio[2]) > 0) {
+    return `${configuredRatio[1]} / ${configuredRatio[2]}`;
+  }
+
+  const categoryContext = [item.category, item.categorySlug, item.categoryName]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  return /reel|short|vertical|portrait|tiktok/.test(categoryContext) ? '9 / 16' : '16 / 9';
+}
+
 function toProjectDisplayItems(
   items: PortfolioPreviewItem[],
   itemMetaConfig: PortfolioItemMetaConfigMap
@@ -1691,6 +1709,13 @@ export default function PortfolioShowcase({
                       const featuredPreview =
                         group.items.find(item => getItemKey(item) === selectedPreviewKey) ||
                         group.items[0];
+                      const featuredVideoFrameAspectRatio =
+                        featuredPreview?.sourceType === 'video'
+                          ? getVideoFrameAspectRatio(
+                              featuredPreview,
+                              getPortfolioItemMeta(featuredPreview, itemMetaConfig)
+                            )
+                          : undefined;
                       const thumbnailPreviewItems = group.items.slice(
                         thumbnailStart,
                         thumbnailStart + thumbnailPageSize
@@ -1768,6 +1793,7 @@ export default function PortfolioShowcase({
                               minWidth: 0,
                               maxWidth: '100%',
                               overflow: 'hidden',
+                              aspectRatio: featuredVideoFrameAspectRatio,
                               background: mediaSurface,
                             }}
                           >
@@ -1798,10 +1824,11 @@ export default function PortfolioShowcase({
                                   loading="lazy"
                                   decoding="async"
                                   style={{
-                                    position: 'relative',
+                                    position: featuredVideoFrameAspectRatio ? 'absolute' : 'relative',
+                                    inset: featuredVideoFrameAspectRatio ? 0 : undefined,
                                     display: 'block',
                                     width: '100%',
-                                    height: 'auto',
+                                    height: featuredVideoFrameAspectRatio ? '100%' : 'auto',
                                     maxWidth: '100%',
                                     objectFit: 'cover',
                                     objectPosition: 'center',
@@ -2269,8 +2296,10 @@ export default function PortfolioShowcase({
                             : previewLabel;
                         const leadCard = featuredCard || smartLeadCard;
                         const geminiCardLook = useDesktopMasonry;
-                        const useIntrinsicMediaFrame =
-                          geminiCardLook || item.sourceType === 'video';
+                        const videoFrameAspectRatio =
+                          item.sourceType === 'video'
+                            ? getVideoFrameAspectRatio(item, itemMeta)
+                            : undefined;
                         const imagePadding =
                           variant === 'homepage' && homepageConfig.layoutType === 'compact-preview'
                             ? item.sourceType === 'graphic'
@@ -2430,7 +2459,7 @@ export default function PortfolioShowcase({
                                 style={{
                                   position: 'relative',
                                   height:
-                                    useIntrinsicMediaFrame
+                                    videoFrameAspectRatio
                                       ? undefined
                                       : useDesktopMasonry
                                         ? masonryVideoHeight
@@ -2438,7 +2467,7 @@ export default function PortfolioShowcase({
                                         ? mobileMediaHeight
                                         : undefined,
                                   paddingBottom:
-                                    useIntrinsicMediaFrame
+                                    videoFrameAspectRatio
                                       ? 0
                                       : useDesktopMasonry
                                         ? 0
@@ -2446,6 +2475,7 @@ export default function PortfolioShowcase({
                                         ? 0
                                         : imagePadding,
                                   flexShrink: 0,
+                                  aspectRatio: videoFrameAspectRatio,
                                   width: '100%',
                                   maxWidth: '100%',
                                   minWidth: 0,
@@ -2460,7 +2490,7 @@ export default function PortfolioShowcase({
                                 }}
                               >
                                 {item.imageUrl && item.sourceType === 'graphic' ? (
-                                  useIntrinsicMediaFrame ? (
+                                  geminiCardLook ? (
                                     <img
                                       src={item.imageUrl}
                                       alt={item.title}
@@ -2506,7 +2536,26 @@ export default function PortfolioShowcase({
                                     />
                                   )
                                 ) : item.imageUrl ? (
-                                  useIntrinsicMediaFrame ? (
+                                  videoFrameAspectRatio ? (
+                                    <Image
+                                      src={item.imageUrl}
+                                      alt={item.title}
+                                      fill
+                                      sizes={cardImageSizes}
+                                      quality={72}
+                                      style={{
+                                        objectFit: 'cover',
+                                        objectPosition: 'center',
+                                        transform:
+                                          isMobile
+                                            ? 'scale(1)'
+                                            : showHoverOverlay && focusMatch
+                                              ? 'scale(1.04)'
+                                              : 'scale(1)',
+                                        transition: 'transform 0.32s ease',
+                                      }}
+                                    />
+                                  ) : geminiCardLook ? (
                                     <img
                                       src={item.imageUrl}
                                       alt={item.title}
