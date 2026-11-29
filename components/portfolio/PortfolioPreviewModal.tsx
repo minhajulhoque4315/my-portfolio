@@ -692,7 +692,9 @@ function ActivePortfolioPreviewModal({
                   width: '100%',
                   height: immersiveView ? '100%' : undefined,
                   boxSizing: 'border-box',
-                  alignSelf: 'center',
+                  display: immersiveView ? 'flex' : undefined,
+                  alignItems: immersiveView ? 'center' : undefined,
+                  justifyContent: immersiveView ? 'center' : undefined,
                   padding: compactChrome ? '14px' : '18px',
                 }}
               >
@@ -729,7 +731,7 @@ function ActivePortfolioPreviewModal({
                     maxWidth: '100%',
                     maxHeight: immersiveView ? '100%' : undefined,
                     aspectRatio: videoPlayerAspectRatio,
-                    margin: '0 auto',
+                    margin: immersiveView ? 0 : '0 auto',
                     borderRadius: 22,
                     overflow: 'hidden',
                     border: `1px solid ${soft}`,
@@ -1075,7 +1077,7 @@ function ActivePortfolioPreviewModal({
             style={{
               display: 'grid',
               gap: 16,
-              alignSelf: 'start',
+              alignSelf: activeMediaType === 'video' ? 'center' : 'start',
               width: activeMediaType === 'video' ? 'min(100%, 860px)' : undefined,
               minWidth: 0,
               maxHeight:
