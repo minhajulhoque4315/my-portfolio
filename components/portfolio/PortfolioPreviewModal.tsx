@@ -645,11 +645,21 @@ function ActivePortfolioPreviewModal({
             }}
             style={{
               position: 'relative',
+              width: activeMediaType === 'video' && videoPlayerIsPortrait
+                ? immersiveView
+                  ? 'min(100%, calc((100vh - 250px) * 0.5625 + 36px))'
+                  : 'min(100%, calc((100vh - 280px) * 0.5625 + 36px))'
+                : undefined,
+              justifySelf: activeMediaType === 'video' && videoPlayerIsPortrait ? 'center' : undefined,
               minHeight: previewMinHeight,
               borderRadius: 24,
               overflow: 'hidden',
-              border: `1px solid ${soft}`,
-              background: ambientBackground,
+              border: activeMediaType === 'video' && videoPlayerIsPortrait
+                ? 'none'
+                : `1px solid ${soft}`,
+              background: activeMediaType === 'video' && videoPlayerIsPortrait
+                ? 'transparent'
+                : ambientBackground,
               display: 'flex',
               alignItems: 'stretch',
               justifyContent: 'stretch',
