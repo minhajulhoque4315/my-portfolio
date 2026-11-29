@@ -397,6 +397,9 @@ function ActivePortfolioPreviewModal({
           : 520;
   const previewImageMinHeight =
     compactChrome ? 360 : immersiveView ? 'calc(100vh - 190px)' : 520;
+  const fullscreenVideoHeight = compactChrome
+    ? 'calc(100dvh - 240px)'
+    : 'calc(100dvh - 210px)';
 
   return (
     <div
@@ -647,11 +650,11 @@ function ActivePortfolioPreviewModal({
             }}
             style={{
               position: 'relative',
-              width: activeMediaType === 'video' && videoPlayerIsPortrait
-                ? 'min(100%, 656px)'
+              width: '100%',
+              height: activeMediaType === 'video' && immersiveView
+                ? fullscreenVideoHeight
                 : undefined,
-              justifySelf: activeMediaType === 'video' && videoPlayerIsPortrait ? 'center' : undefined,
-              alignSelf: activeMediaType === 'video' && videoPlayerIsPortrait ? 'start' : undefined,
+              flex: activeMediaType === 'video' && immersiveView ? '0 0 auto' : undefined,
               minHeight: previewMinHeight,
               borderRadius: 24,
               overflow: 'hidden',
@@ -687,6 +690,8 @@ function ActivePortfolioPreviewModal({
                   position: 'relative',
                   zIndex: 1,
                   width: '100%',
+                  height: immersiveView ? '100%' : undefined,
+                  boxSizing: 'border-box',
                   alignSelf: 'center',
                   padding: compactChrome ? '14px' : '18px',
                 }}
@@ -719,14 +724,12 @@ function ActivePortfolioPreviewModal({
                 <div
                   style={{
                     position: 'relative',
-                    width: '100%',
-                    maxWidth: videoPlayerIsPortrait
-                      ? compactChrome
-                        ? '100%'
-                        : 'min(100%, clamp(260px, calc((100vh - 420px) * 0.5625), 620px))'
-                      : undefined,
+                    width: immersiveView ? 'auto' : '100%',
+                    height: immersiveView ? '100%' : undefined,
+                    maxWidth: '100%',
+                    maxHeight: immersiveView ? '100%' : undefined,
                     aspectRatio: videoPlayerAspectRatio,
-                    margin: videoPlayerIsPortrait ? '0 auto' : undefined,
+                    margin: '0 auto',
                     borderRadius: 22,
                     overflow: 'hidden',
                     border: `1px solid ${soft}`,
