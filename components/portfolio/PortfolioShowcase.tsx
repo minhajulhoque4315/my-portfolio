@@ -2269,6 +2269,8 @@ export default function PortfolioShowcase({
                             : previewLabel;
                         const leadCard = featuredCard || smartLeadCard;
                         const geminiCardLook = useDesktopMasonry;
+                        const useIntrinsicMediaFrame =
+                          geminiCardLook || item.sourceType === 'video';
                         const imagePadding =
                           variant === 'homepage' && homepageConfig.layoutType === 'compact-preview'
                             ? item.sourceType === 'graphic'
@@ -2428,7 +2430,7 @@ export default function PortfolioShowcase({
                                 style={{
                                   position: 'relative',
                                   height:
-                                    geminiCardLook
+                                    useIntrinsicMediaFrame
                                       ? undefined
                                       : useDesktopMasonry
                                         ? masonryVideoHeight
@@ -2436,7 +2438,7 @@ export default function PortfolioShowcase({
                                         ? mobileMediaHeight
                                         : undefined,
                                   paddingBottom:
-                                    geminiCardLook
+                                    useIntrinsicMediaFrame
                                       ? 0
                                       : useDesktopMasonry
                                         ? 0
@@ -2458,7 +2460,7 @@ export default function PortfolioShowcase({
                                 }}
                               >
                                 {item.imageUrl && item.sourceType === 'graphic' ? (
-                                  geminiCardLook ? (
+                                  useIntrinsicMediaFrame ? (
                                     <img
                                       src={item.imageUrl}
                                       alt={item.title}
@@ -2504,7 +2506,7 @@ export default function PortfolioShowcase({
                                     />
                                   )
                                 ) : item.imageUrl ? (
-                                  geminiCardLook ? (
+                                  useIntrinsicMediaFrame ? (
                                     <img
                                       src={item.imageUrl}
                                       alt={item.title}
