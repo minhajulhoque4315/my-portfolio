@@ -1026,6 +1026,15 @@ export default function PortfolioShowcase({
 
   function handleItemAction(item: PortfolioPreviewItem) {
     if (variant === 'page') {
+      if (item.sourceType === 'video') {
+        if (document.fullscreenEnabled && !document.fullscreenElement) {
+          void document.documentElement.requestFullscreen().catch(() => undefined);
+        }
+
+        setSelectedItem(item);
+        return;
+      }
+
       setNavigationItemId(item.id);
       startNavigation(() => {
         router.push(getPortfolioItemDetailPath(item, getPortfolioItemMeta(item, itemMetaConfig)));
@@ -3295,6 +3304,7 @@ export default function PortfolioShowcase({
         item={activeSelectedItem}
         itemMetaConfig={itemMetaConfig}
         items={displayItems}
+        startImmersive={variant === 'page' && selectedItem?.sourceType === 'video'}
         onClose={() => setSelectedItem(null)}
         onSelect={setSelectedItem}
       />

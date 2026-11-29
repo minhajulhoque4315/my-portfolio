@@ -18,6 +18,7 @@ type PortfolioPreviewModalProps = {
   item: PortfolioPreviewItem | null;
   itemMetaConfig?: PortfolioItemMetaConfigMap;
   items: PortfolioPreviewItem[];
+  startImmersive?: boolean;
   onClose: () => void;
   onSelect: (item: PortfolioPreviewItem) => void;
 };
@@ -106,6 +107,7 @@ function ActivePortfolioPreviewModal({
   item,
   itemMetaConfig = {},
   items,
+  startImmersive = false,
   onClose,
   onSelect,
 }: ActivePortfolioPreviewModalProps) {
@@ -118,7 +120,7 @@ function ActivePortfolioPreviewModal({
   const [viewportWidth, setViewportWidth] = useState(1280);
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
-  const [immersiveView, setImmersiveView] = useState(false);
+  const [immersiveView, setImmersiveView] = useState(startImmersive);
 
   const activeItem = item;
   const activeMeta = useMemo(
@@ -227,6 +229,12 @@ function ActivePortfolioPreviewModal({
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        if (document.fullscreenElement) {
+          void document.exitFullscreen().catch(() => undefined);
+          onClose();
+          return;
+        }
+
         if (immersiveView) {
           setImmersiveView(false);
           return;
@@ -280,6 +288,14 @@ function ActivePortfolioPreviewModal({
     setImmersiveView(current => !current);
     setOffset({ x: 0, y: 0 });
     updateZoom(1);
+  }
+
+  function closePreview() {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+
+    onClose();
   }
 
   async function copyShareLink() {
@@ -348,7 +364,7 @@ function ActivePortfolioPreviewModal({
 
   return (
     <div
-      onClick={onClose}
+      onClick={closePreview}
       style={{
         position: 'fixed',
         inset: 0,
@@ -546,7 +562,7 @@ function ActivePortfolioPreviewModal({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={closePreview}
               style={{
                 width: 40,
                 height: 40,
@@ -570,7 +586,7 @@ function ActivePortfolioPreviewModal({
             display: 'grid',
             gridTemplateColumns: stackedLayout
               ? 'minmax(0, 1fr)'
-              : immersiveView
+              : immersiveView && activeMediaType !== 'video'
                 ? 'minmax(0, 1fr) minmax(320px, 380px)'
                 : activeMediaType === 'graphic'
                   ? 'minmax(0, 1.45fr) minmax(300px, 0.9fr)'
