@@ -213,6 +213,26 @@ function ActivePortfolioPreviewModal({
     return () => window.removeEventListener('resize', syncViewport);
   }, []);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = root.style.overflow;
+    const previousBodyOverscroll = document.body.style.overscrollBehavior;
+    const previousRootOverscroll = root.style.overscrollBehavior;
+
+    document.body.style.overflow = 'hidden';
+    root.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+    root.style.overscrollBehavior = 'none';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      root.style.overflow = previousRootOverflow;
+      document.body.style.overscrollBehavior = previousBodyOverscroll;
+      root.style.overscrollBehavior = previousRootOverscroll;
+    };
+  }, []);
+
   function selectGalleryIndex(nextIndex: number) {
     if (!activeGalleryItems.length) {
       return;
@@ -375,6 +395,8 @@ function ActivePortfolioPreviewModal({
         alignItems: 'center',
         justifyContent: 'center',
         padding: compactChrome ? '10px' : '16px',
+        overflow: 'hidden',
+        overscrollBehavior: 'contain',
       }}
     >
       <div
