@@ -621,7 +621,9 @@ function ActivePortfolioPreviewModal({
           style={{
             padding: compactChrome ? '14px' : '18px',
             overflow: activeMediaType === 'video' ? 'auto' : immersiveView ? 'hidden' : 'auto',
-            display: 'grid',
+            display: activeMediaType === 'video' ? 'flex' : 'grid',
+            flexDirection: activeMediaType === 'video' ? 'column' : undefined,
+            alignItems: activeMediaType === 'video' ? 'center' : undefined,
             gridTemplateColumns: activeMediaType === 'video' || stackedLayout
               ? 'minmax(0, 1fr)'
               : immersiveView
@@ -646,13 +648,10 @@ function ActivePortfolioPreviewModal({
             style={{
               position: 'relative',
               width: activeMediaType === 'video' && videoPlayerIsPortrait
-                ? immersiveView
-                  ? 'min(100%, calc((100vh - 250px) * 0.5625 + 36px))'
-                  : 'min(100%, calc((100vh - 280px) * 0.5625 + 36px))'
+                ? 'min(100%, 656px)'
                 : undefined,
               justifySelf: activeMediaType === 'video' && videoPlayerIsPortrait ? 'center' : undefined,
               alignSelf: activeMediaType === 'video' && videoPlayerIsPortrait ? 'start' : undefined,
-              aspectRatio: activeMediaType === 'video' && videoPlayerIsPortrait ? '9 / 16' : undefined,
               minHeight: previewMinHeight,
               borderRadius: 24,
               overflow: 'hidden',
@@ -722,9 +721,9 @@ function ActivePortfolioPreviewModal({
                     position: 'relative',
                     width: '100%',
                     maxWidth: videoPlayerIsPortrait
-                      ? immersiveView
-                        ? 'min(100%, calc((100vh - 250px) * 0.5625))'
-                        : 'min(100%, calc((100vh - 280px) * 0.5625))'
+                      ? compactChrome
+                        ? '100%'
+                        : 'min(100%, clamp(260px, calc((100vh - 420px) * 0.5625), 620px))'
                       : undefined,
                     aspectRatio: videoPlayerAspectRatio,
                     margin: videoPlayerIsPortrait ? '0 auto' : undefined,
@@ -1074,11 +1073,20 @@ function ActivePortfolioPreviewModal({
               display: 'grid',
               gap: 16,
               alignSelf: 'start',
+              width: activeMediaType === 'video' ? 'min(100%, 860px)' : undefined,
               minWidth: 0,
               maxHeight:
-                immersiveView && !stackedLayout ? 'calc(100vh - 150px)' : undefined,
-              overflow: immersiveView && !stackedLayout ? 'auto' : undefined,
-              paddingRight: immersiveView && !stackedLayout ? 2 : undefined,
+                activeMediaType !== 'video' && immersiveView && !stackedLayout
+                  ? 'calc(100vh - 150px)'
+                  : undefined,
+              overflow:
+                activeMediaType !== 'video' && immersiveView && !stackedLayout
+                  ? 'auto'
+                  : undefined,
+              paddingRight:
+                activeMediaType !== 'video' && immersiveView && !stackedLayout
+                  ? 2
+                  : undefined,
             }}
           >
             <div
