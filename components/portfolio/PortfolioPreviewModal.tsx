@@ -369,11 +369,7 @@ function ActivePortfolioPreviewModal({
   const compactChrome = viewportWidth < 700;
   const previewMinHeight =
     activeMediaType === 'video'
-      ? compactChrome
-        ? 220
-        : immersiveView
-          ? 'calc(100vh - 190px)'
-          : 360
+      ? undefined
       : compactChrome
         ? 360
         : immersiveView
@@ -604,11 +600,11 @@ function ActivePortfolioPreviewModal({
         <div
           style={{
             padding: compactChrome ? '14px' : '18px',
-            overflow: immersiveView ? 'hidden' : 'auto',
+            overflow: activeMediaType === 'video' ? 'auto' : immersiveView ? 'hidden' : 'auto',
             display: 'grid',
-            gridTemplateColumns: stackedLayout
+            gridTemplateColumns: activeMediaType === 'video' || stackedLayout
               ? 'minmax(0, 1fr)'
-              : immersiveView && activeMediaType !== 'video'
+              : immersiveView
                 ? 'minmax(0, 1fr) minmax(320px, 380px)'
                 : activeMediaType === 'graphic'
                   ? 'minmax(0, 1.45fr) minmax(300px, 0.9fr)'
